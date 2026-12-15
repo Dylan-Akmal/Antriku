@@ -1,4 +1,5 @@
 # Antriku
+[![Backend Tests](https://github.com/Dylan-Akmal/Antriku/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/Dylan-Akmal/Antriku/actions/workflows/backend-tests.yml)
 
 Aplikasi antrean online realtime untuk klinik, barbershop, layanan kampus, dan tempat layanan lainnya. Pelanggan mengambil nomor dari HP atau dengan scan QR, petugas memanggil nomor dari web, layar TV ruang tunggu berubah seketika disertai suara panggilan, dan pelanggan menerima push notification saat gilirannya hampir tiba.
 
