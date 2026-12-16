@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Str;
 
 class Location extends Model
 {
@@ -79,5 +80,28 @@ class Location extends Model
             $inner->where('owner_id', $user->id)
                 ->orWhereHas('staff', fn (Builder $staff) => $staff->where('users.id', $user->id));
         });
+    }
+
+    /**
+     * Tempat milik orang lain diperlakukan seperti tidak ada (404), bukan 403.
+     */
+    public function ensureOwnedBy(User $user): static
+    {
+        abort_unless($this->owner_id === $user->id, 404);
+
+        return $this;
+    }
+
+    public static function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'tempat';
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
     }
 }
