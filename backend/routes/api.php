@@ -7,6 +7,10 @@ use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\Me\ShowProfileController;
 use App\Http\Controllers\Api\Me\UpdatePasswordController;
 use App\Http\Controllers\Api\Me\UpdateProfileController;
+use App\Http\Controllers\Api\Owner\Counters\CreateCounterController;
+use App\Http\Controllers\Api\Owner\Counters\DeleteCounterController;
+use App\Http\Controllers\Api\Owner\Counters\ListCountersController;
+use App\Http\Controllers\Api\Owner\Counters\UpdateCounterController;
 use App\Http\Controllers\Api\Owner\Locations\CreateLocationController;
 use App\Http\Controllers\Api\Owner\Locations\DeleteLocationController;
 use App\Http\Controllers\Api\Owner\Locations\ListLocationsController;
@@ -20,6 +24,7 @@ use App\Http\Controllers\Api\Owner\Services\DeleteServiceController;
 use App\Http\Controllers\Api\Owner\Services\ListServicesController;
 use App\Http\Controllers\Api\Owner\Services\UpdateServiceController;
 use Illuminate\Support\Facades\Route;
+
 
 Route::get('/health', HealthController::class);
 
@@ -49,5 +54,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/locations/{location}/services', CreateServiceController::class);
         Route::put('/services/{service}', UpdateServiceController::class);
         Route::delete('/services/{service}', DeleteServiceController::class);
+
+        Route::get('/locations/{location}/counters', ListCountersController::class);
+        Route::post('/locations/{location}/counters', CreateCounterController::class);
+        Route::put('/counters/{counter}', UpdateCounterController::class);
+        Route::delete('/counters/{counter}', DeleteCounterController::class);
     });
 });
