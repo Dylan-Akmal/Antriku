@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -9,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Counter extends Model
 {
+    use HasFactory;
+
     public const STATUS_CLOSED = 'closed';
     public const STATUS_OPEN = 'open';
     public const STATUS_PAUSED = 'paused';
@@ -19,6 +22,10 @@ class Counter extends Model
         'status',
         'current_staff_id',
         'opened_at',
+    ];
+
+    protected $attributes = [
+        'status' => self::STATUS_CLOSED,
     ];
 
     protected function casts(): array
@@ -51,5 +58,12 @@ class Counter extends Model
     public function reservations(): HasMany
     {
         return $this->hasMany(CounterReservation::class);
+    }
+
+    public function ensureOwnedBy(User $user): static
+    {
+        $this->location->ensureOwnedBy($user);
+
+        return $this;
     }
 }
