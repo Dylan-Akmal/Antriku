@@ -15,6 +15,10 @@ use App\Http\Controllers\Api\Owner\Locations\ResumeLocationController;
 use App\Http\Controllers\Api\Owner\Locations\ShowLocationController;
 use App\Http\Controllers\Api\Owner\Locations\UpdateLocationController;
 use App\Http\Controllers\Api\Owner\Locations\UpdateLocationHoursController;
+use App\Http\Controllers\Api\Owner\Services\CreateServiceController;
+use App\Http\Controllers\Api\Owner\Services\DeleteServiceController;
+use App\Http\Controllers\Api\Owner\Services\ListServicesController;
+use App\Http\Controllers\Api\Owner\Services\UpdateServiceController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/health', HealthController::class);
@@ -40,5 +44,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/locations/{location}/hours', UpdateLocationHoursController::class);
         Route::post('/locations/{location}/pause', PauseLocationController::class);
         Route::post('/locations/{location}/resume', ResumeLocationController::class);
+
+        Route::get('/locations/{location}/services', ListServicesController::class);
+        Route::post('/locations/{location}/services', CreateServiceController::class);
+        Route::put('/services/{service}', UpdateServiceController::class);
+        Route::delete('/services/{service}', DeleteServiceController::class);
     });
 });
