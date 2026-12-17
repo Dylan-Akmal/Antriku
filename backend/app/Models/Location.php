@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,6 +14,8 @@ use Illuminate\Support\Str;
 
 class Location extends Model
 {
+    use HasFactory;
+    
     public const CATEGORIES = ['clinic', 'barbershop', 'campus', 'workshop', 'restaurant', 'other'];
 
     protected $fillable = [
