@@ -26,6 +26,11 @@ class Location extends Model
         'pause_reason',
     ];
 
+    protected $attributes = [
+        'is_paused' => false,
+        'unit_label' => 'Loket',
+    ];
+
     protected function casts(): array
     {
         return [
