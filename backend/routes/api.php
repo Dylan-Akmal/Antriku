@@ -37,6 +37,12 @@ use App\Http\Controllers\Api\Staff\ListMyLocationsController;
 use App\Http\Controllers\Api\Staff\OpenCounterController;
 use App\Http\Controllers\Api\Staff\PauseCounterController;
 use App\Http\Controllers\Api\Staff\ResumeCounterController;
+use App\Http\Controllers\Api\Staff\CallNextController;
+use App\Http\Controllers\Api\Staff\FinishTicketController;
+use App\Http\Controllers\Api\Staff\MarkNoShowController;
+use App\Http\Controllers\Api\Staff\RecallTicketController;
+use App\Http\Controllers\Api\Staff\ShowDeskController;
+use App\Http\Controllers\Api\Staff\StartServingController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -94,5 +100,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/counters/{counter}/pause', PauseCounterController::class);
         Route::post('/counters/{counter}/resume', ResumeCounterController::class);
         Route::post('/counters/{counter}/close', CloseCounterController::class);
+        Route::get('/counters/{counter}/desk', ShowDeskController::class);
+        Route::post('/counters/{counter}/call-next', CallNextController::class);
+        Route::post('/tickets/{ticket}/recall', RecallTicketController::class);
+        Route::post('/tickets/{ticket}/start', StartServingController::class);
+        Route::post('/tickets/{ticket}/finish', FinishTicketController::class);
+        Route::post('/tickets/{ticket}/no-show', MarkNoShowController::class);
     });
 });
