@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\RegisterController;
+use App\Http\Controllers\Api\Catalog\BrowseLocationsController;
+use App\Http\Controllers\Api\Catalog\ViewLocationController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\Me\ShowProfileController;
 use App\Http\Controllers\Api\Me\UpdatePasswordController;
@@ -35,6 +37,9 @@ Route::prefix('auth')->group(function () {
     Route::post('/register', RegisterController::class);
     Route::post('/login', LoginController::class)->middleware('throttle:login');
 });
+
+Route::get('/locations', BrowseLocationsController::class);
+Route::get('/locations/{location:slug}', ViewLocationController::class);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', LogoutController::class);
