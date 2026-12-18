@@ -97,7 +97,7 @@ class CounterDesk
         }
     }
 
-    private function ensureIdle(Counter $counter): void
+    public function ensureIdle(Counter $counter): void
     {
         $active = $counter->tickets()
             ->whereIn('status', [Ticket::STATUS_CALLED, Ticket::STATUS_SERVING])
