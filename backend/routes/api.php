@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Catalog\BrowseLocationsController;
 use App\Http\Controllers\Api\Catalog\ViewLocationController;
+use App\Http\Controllers\Api\Queue\TakeTicketController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\Me\ShowProfileController;
 use App\Http\Controllers\Api\Me\UpdatePasswordController;
@@ -40,6 +41,8 @@ Route::prefix('auth')->group(function () {
 
 Route::get('/locations', BrowseLocationsController::class);
 Route::get('/locations/{location:slug}', ViewLocationController::class);
+
+Route::post('/locations/{location:slug}/tickets', TakeTicketController::class)->middleware('throttle:20,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', LogoutController::class);
