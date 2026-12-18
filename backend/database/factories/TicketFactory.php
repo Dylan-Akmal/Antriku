@@ -9,6 +9,8 @@ use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @extends Factory<Ticket>
@@ -42,6 +44,30 @@ class TicketFactory extends Factory
             'call_count' => 0,
             'taken_at' => now(),
         ];
+    }
+
+    /**
+     * Samakan penghitung harian dengan nomor tiket yang dibuat factory,
+     * supaya nomor dari TicketIssuer berikutnya tidak bentrok.
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function (Ticket $ticket) {
+            $date = Carbon::parse($ticket->queue_date)->toDateString();
+
+            DB::table('service_daily_counters')->insertOrIgnore([
+                'service_id' => $ticket->service_id,
+                'queue_date' => $date,
+                'last_number' => 0,
+                'regular_streak' => 0,
+            ]);
+
+            DB::table('service_daily_counters')
+                ->where('service_id', $ticket->service_id)
+                ->where('queue_date', $date)
+                ->where('last_number', '<', $ticket->number)
+                ->update(['last_number' => $ticket->number]);
+        });
     }
 
     public function forService(Service $service): static
