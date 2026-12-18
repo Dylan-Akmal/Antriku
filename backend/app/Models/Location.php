@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Str;
+use Carbon\CarbonInterface;
 
 class Location extends Model
 {
@@ -99,6 +100,29 @@ class Location extends Model
         abort_unless($this->owner_id === $user->id, 404);
 
         return $this;
+    }
+
+    /**
+     * Tempat dianggap buka bila tidak dijeda dan waktu berada di jam buka hari itu.
+     * day_of_week memakai ISO: 1 = Senin ... 7 = Minggu.
+     */
+    public function isOpenAt(?CarbonInterface $moment = null): bool
+    {
+        $moment ??= now();
+
+        if ($this->is_paused) {
+            return false;
+        }
+
+        $hour = $this->hours->firstWhere('day_of_week', $moment->dayOfWeekIso);
+
+        if (! $hour || $hour->is_closed || ! $hour->open_time || ! $hour->close_time) {
+            return false;
+        }
+
+        $time = $moment->format('H:i:s');
+
+        return $time >= $hour->open_time && $time < $hour->close_time;
     }
 
     public static function uniqueSlug(string $name): string
