@@ -23,6 +23,9 @@ use App\Http\Controllers\Api\Owner\Services\CreateServiceController;
 use App\Http\Controllers\Api\Owner\Services\DeleteServiceController;
 use App\Http\Controllers\Api\Owner\Services\ListServicesController;
 use App\Http\Controllers\Api\Owner\Services\UpdateServiceController;
+use App\Http\Controllers\Api\Owner\Staff\AddStaffController;
+use App\Http\Controllers\Api\Owner\Staff\ListStaffController;
+use App\Http\Controllers\Api\Owner\Staff\RemoveStaffController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -59,5 +62,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/locations/{location}/counters', CreateCounterController::class);
         Route::put('/counters/{counter}', UpdateCounterController::class);
         Route::delete('/counters/{counter}', DeleteCounterController::class);
+
+        Route::get('/locations/{location}/staff', ListStaffController::class);
+        Route::post('/locations/{location}/staff', AddStaffController::class);
+        Route::delete('/locations/{location}/staff/{user}', RemoveStaffController::class);
     });
 });
