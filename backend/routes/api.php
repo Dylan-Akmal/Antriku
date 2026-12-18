@@ -32,6 +32,11 @@ use App\Http\Controllers\Api\Owner\Services\UpdateServiceController;
 use App\Http\Controllers\Api\Owner\Staff\AddStaffController;
 use App\Http\Controllers\Api\Owner\Staff\ListStaffController;
 use App\Http\Controllers\Api\Owner\Staff\RemoveStaffController;
+use App\Http\Controllers\Api\Staff\CloseCounterController;
+use App\Http\Controllers\Api\Staff\ListMyLocationsController;
+use App\Http\Controllers\Api\Staff\OpenCounterController;
+use App\Http\Controllers\Api\Staff\PauseCounterController;
+use App\Http\Controllers\Api\Staff\ResumeCounterController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -81,5 +86,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/locations/{location}/staff', ListStaffController::class);
         Route::post('/locations/{location}/staff', AddStaffController::class);
         Route::delete('/locations/{location}/staff/{user}', RemoveStaffController::class);
+    });
+
+    Route::prefix('staff')->middleware('role:staff')->group(function () {
+        Route::get('/locations', ListMyLocationsController::class);
+        Route::post('/counters/{counter}/open', OpenCounterController::class);
+        Route::post('/counters/{counter}/pause', PauseCounterController::class);
+        Route::post('/counters/{counter}/resume', ResumeCounterController::class);
+        Route::post('/counters/{counter}/close', CloseCounterController::class);
     });
 });
