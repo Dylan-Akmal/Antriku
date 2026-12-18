@@ -6,6 +6,9 @@ use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Catalog\BrowseLocationsController;
 use App\Http\Controllers\Api\Catalog\ViewLocationController;
 use App\Http\Controllers\Api\Queue\TakeTicketController;
+use App\Http\Controllers\Api\Queue\CancelTicketController;
+use App\Http\Controllers\Api\Queue\ListMyTicketsController;
+use App\Http\Controllers\Api\Queue\ShowTicketController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\Me\ShowProfileController;
 use App\Http\Controllers\Api\Me\UpdatePasswordController;
@@ -43,6 +46,8 @@ Route::get('/locations', BrowseLocationsController::class);
 Route::get('/locations/{location:slug}', ViewLocationController::class);
 
 Route::post('/locations/{location:slug}/tickets', TakeTicketController::class)->middleware('throttle:20,1');
+Route::get('/tickets/{ticket:public_token}', ShowTicketController::class);
+Route::post('/tickets/{ticket:public_token}/cancel', CancelTicketController::class)->middleware('throttle:20,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', LogoutController::class);
@@ -50,6 +55,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', ShowProfileController::class);
     Route::put('/me', UpdateProfileController::class);
     Route::put('/me/password', UpdatePasswordController::class);
+
+    Route::get('/me/tickets', ListMyTicketsController::class);
 
     Route::prefix('owner')->middleware('role:owner')->group(function () {
         Route::get('/locations', ListLocationsController::class);
