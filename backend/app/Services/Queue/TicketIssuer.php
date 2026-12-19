@@ -11,6 +11,8 @@ use Illuminate\Support\Str;
 
 class TicketIssuer
 {
+    public function __construct(private readonly QueueBroadcaster $broadcaster) {}
+
     /**
      * @param  array{user_id?: int, guest_id?: string, guest_name?: string, guest_phone?: ?string}  $holder
      */
@@ -25,7 +27,7 @@ class TicketIssuer
         $this->ensureLocationAcceptsTickets($location);
         $this->ensureNoActiveTicket($location, $holder);
 
-        return DB::transaction(function () use ($location, $service, $holder, $source, $isPriority, $priorityReason) {
+        $ticket = DB::transaction(function () use ($location, $service, $holder, $source, $isPriority, $priorityReason) {
             $number = $this->nextNumber($service);
 
             $ticket = new Ticket;
@@ -45,6 +47,10 @@ class TicketIssuer
 
             return $ticket;
         });
+
+        $this->broadcaster->ticketChanged($ticket);
+
+        return $ticket;
     }
 
     private function ensureLocationAcceptsTickets(Location $location): void
@@ -66,7 +72,7 @@ class TicketIssuer
         if (! isset($holder['user_id']) && ! isset($holder['guest_id'])) {
             return;
         }
-        
+
         $column = isset($holder['user_id']) ? 'user_id' : 'guest_id';
 
         $active = Ticket::query()
@@ -92,9 +98,8 @@ class TicketIssuer
     private function nextNumber(Service $service): int
     {
         $today = today()->toDateString();
-        $table = DB::table('service_daily_counters');
 
-        $table->insertOrIgnore([
+        DB::table('service_daily_counters')->insertOrIgnore([
             'service_id' => $service->id,
             'queue_date' => $today,
             'last_number' => 0,

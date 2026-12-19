@@ -9,15 +9,17 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Aturan petugas memegang loket. Dipakai ulang oleh pemanggilan antrean (3.4).
+ * Aturan petugas memegang loket. Dipakai ulang oleh pemanggilan antrean.
  */
 class CounterDesk
 {
+    public function __construct(private readonly QueueBroadcaster $broadcaster) {}
+
     public function open(Counter $counter, User $staff): Counter
     {
         $this->ensureAssigned($counter, $staff);
 
-        return DB::transaction(function () use ($counter, $staff) {
+        $counter = DB::transaction(function () use ($counter, $staff) {
             $locked = Counter::query()->whereKey($counter->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->current_staff_id == $staff->id) {
@@ -44,6 +46,10 @@ class CounterDesk
 
             return $locked;
         });
+
+        $this->broadcaster->queueUpdated($counter->location_id);
+
+        return $counter;
     }
 
     public function pause(Counter $counter, User $staff): Counter
@@ -52,6 +58,7 @@ class CounterDesk
         $this->ensureIdle($counter);
 
         $counter->forceFill(['status' => Counter::STATUS_PAUSED])->save();
+        $this->broadcaster->queueUpdated($counter->location_id);
 
         return $counter;
     }
@@ -61,6 +68,7 @@ class CounterDesk
         $this->ensureHolder($counter, $staff);
 
         $counter->forceFill(['status' => Counter::STATUS_OPEN])->save();
+        $this->broadcaster->queueUpdated($counter->location_id);
 
         return $counter;
     }
@@ -75,6 +83,7 @@ class CounterDesk
             'current_staff_id' => null,
             'opened_at' => null,
         ])->save();
+        $this->broadcaster->queueUpdated($counter->location_id);
 
         return $counter;
     }

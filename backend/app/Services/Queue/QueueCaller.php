@@ -14,6 +14,7 @@ class QueueCaller
     public function __construct(
         private readonly CounterDesk $desk,
         private readonly PriorityPicker $picker,
+        private readonly QueueBroadcaster $broadcaster,
     ) {}
 
     /**
@@ -23,7 +24,7 @@ class QueueCaller
     {
         $this->desk->ensureHolder($counter, $staff);
 
-        return DB::transaction(function () use ($counter) {
+        $ticket = DB::transaction(function () use ($counter) {
             // Kunci loket agar klik ganda tidak memanggil dua tiket.
             $counter = Counter::query()->whereKey($counter->id)->lockForUpdate()->firstOrFail();
 
@@ -87,6 +88,12 @@ class QueueCaller
 
             return $ticket;
         });
+
+        if ($ticket) {
+            $this->broadcaster->ticketCalled($ticket);
+        }
+
+        return $ticket;
     }
 
     public function recall(Ticket $ticket, User $staff): Ticket
@@ -106,6 +113,8 @@ class QueueCaller
             'last_called_at' => now(),
         ])->save();
 
+        $this->broadcaster->ticketCalled($ticket);
+
         return $ticket;
     }
 
@@ -117,6 +126,8 @@ class QueueCaller
             'status' => Ticket::STATUS_SERVING,
             'serving_started_at' => now(),
         ])->save();
+
+        $this->broadcaster->ticketChanged($ticket);
 
         return $ticket;
     }
@@ -130,6 +141,8 @@ class QueueCaller
             'finished_at' => now(),
         ])->save();
 
+        $this->broadcaster->ticketChanged($ticket);
+
         return $ticket;
     }
 
@@ -141,6 +154,8 @@ class QueueCaller
             'status' => Ticket::STATUS_NO_SHOW,
             'finished_at' => now(),
         ])->save();
+
+        $this->broadcaster->ticketChanged($ticket);
 
         return $ticket;
     }

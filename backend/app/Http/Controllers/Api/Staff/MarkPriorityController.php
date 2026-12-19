@@ -6,12 +6,13 @@ use App\Exceptions\QueueRuleException;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TicketResource;
 use App\Models\Ticket;
+use App\Services\Queue\QueueBroadcaster;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class MarkPriorityController extends Controller
 {
-    public function __invoke(Request $request, Ticket $ticket): TicketResource
+    public function __invoke(Request $request, Ticket $ticket, QueueBroadcaster $broadcaster): TicketResource
     {
         $assigned = $request->user()->assignedLocations()->whereKey($ticket->location_id)->exists();
         abort_unless($assigned, 404);
@@ -30,6 +31,8 @@ class MarkPriorityController extends Controller
             'is_priority' => true,
             'priority_reason' => $validated['priority_reason'],
         ])->save();
+
+        $broadcaster->ticketChanged($ticket);
 
         $ticket->load(['service', 'location']);
 
