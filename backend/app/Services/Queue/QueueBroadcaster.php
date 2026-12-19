@@ -8,6 +8,7 @@ use App\Events\TicketStatusChanged;
 use App\Models\Service;
 use App\Models\Ticket;
 use Illuminate\Support\Carbon;
+use App\Services\Push\TicketNotifier;
 
 /**
  * Menyusun isi pesan realtime. Kegagalan kirim (mis. Reverb mati) hanya dicatat,
@@ -15,6 +16,8 @@ use Illuminate\Support\Carbon;
  */
 class QueueBroadcaster
 {
+    public function __construct(private readonly TicketNotifier $notifier) {}
+
     public function ticketCalled(Ticket $ticket): void
     {
         $ticket->loadMissing('counter');
@@ -39,6 +42,7 @@ class QueueBroadcaster
             'called_at' => Carbon::parse($ticket->last_called_at)->toIso8601String(),
         ]));
 
+        rescue(fn () => $this->notifier->ticketCalled($ticket));
         $this->ticketChanged($ticket);
     }
 
@@ -107,5 +111,7 @@ class QueueBroadcaster
             'now_serving' => $nowServing,
             'updated_at' => now()->toIso8601String(),
         ]));
+
+        rescue(fn () => $this->notifier->checkNearTurn($locationId));
     }
 }
