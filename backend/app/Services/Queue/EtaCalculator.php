@@ -7,6 +7,7 @@ use App\Models\Service;
 use App\Models\Ticket;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Models\CounterReservation;
 
 class EtaCalculator
 {
@@ -32,9 +33,17 @@ class EtaCalculator
             ->values()
             ->all();
 
+        $time = now()->format('H:i:s');
+
+        // Loket yang sedang dipakai reservasi tidak melayani antrean biasa.
         $openCounters = Counter::query()
             ->where('status', Counter::STATUS_OPEN)
             ->whereHas('services', fn ($query) => $query->where('services.id', $service->id))
+            ->whereDoesntHave('reservations', fn ($query) => $query
+                ->whereDate('reserved_date', today())
+                ->whereIn('status', CounterReservation::BLOCKING_STATUSES)
+                ->where('start_time', '<=', $time)
+                ->where('end_time', '>', $time))
             ->count();
 
         $result = [

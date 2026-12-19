@@ -15,6 +15,7 @@ class QueueCaller
         private readonly CounterDesk $desk,
         private readonly PriorityPicker $picker,
         private readonly QueueBroadcaster $broadcaster,
+        private readonly ReservationDesk $reservations,
     ) {}
 
     /**
@@ -30,6 +31,14 @@ class QueueCaller
 
             if ($counter->status !== Counter::STATUS_OPEN) {
                 throw new QueueRuleException('Loket sedang dijeda. Lanjutkan loket terlebih dahulu.');
+            }
+
+            $reservation = $this->reservations->activeFor($counter);
+
+            if ($reservation) {
+                $until = substr((string) $reservation->end_time, 0, 5);
+
+                throw new QueueRuleException("Loket sedang dipakai untuk reservasi sampai {$until}.");
             }
 
             $this->desk->ensureIdle($counter);
