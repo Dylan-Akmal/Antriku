@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontReport([\App\Exceptions\QueueRuleException::class]);
         $isApi = fn (Request $request) => $request->is('api/*') || $request->is('broadcasting/*');
 
         $exceptions->shouldRenderJsonWhen(function (Request $request, Throwable $e) use ($isApi) {
