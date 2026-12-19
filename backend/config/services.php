@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'fcm' => [
+        'driver' => env('PUSH_DRIVER', 'log'),
+        'project_id' => env('FCM_PROJECT_ID'),
+        'credentials' => env('FCM_CREDENTIALS'),
+    ],
 ];
