@@ -38,6 +38,9 @@ use App\Http\Controllers\Api\Staff\OpenCounterController;
 use App\Http\Controllers\Api\Staff\PauseCounterController;
 use App\Http\Controllers\Api\Staff\ResumeCounterController;
 use App\Http\Controllers\Api\Staff\CallNextController;
+use App\Http\Controllers\Api\Staff\ChangeReservationStatusController;
+use App\Http\Controllers\Api\Staff\CreateReservationController;
+use App\Http\Controllers\Api\Staff\ListReservationsController;
 use App\Http\Controllers\Api\Staff\FinishTicketController;
 use App\Http\Controllers\Api\Staff\IssueWalkInTicketController;
 use App\Http\Controllers\Api\Staff\MarkPriorityController;
@@ -110,5 +113,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/tickets/{ticket}/no-show', MarkNoShowController::class);
         Route::post('/locations/{location}/tickets', IssueWalkInTicketController::class);
         Route::post('/tickets/{ticket}/priority', MarkPriorityController::class);
+        Route::get('/locations/{location}/reservations', ListReservationsController::class);
+        Route::post('/locations/{location}/reservations', CreateReservationController::class);
+        Route::post('/reservations/{reservation}/{action}', ChangeReservationStatusController::class)
+            ->whereIn('action', ['check-in', 'complete', 'cancel', 'no-show']);
     });
 });
