@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Queue\CancelTicketController;
 use App\Http\Controllers\Api\Queue\ListMyTicketsController;
 use App\Http\Controllers\Api\Queue\RateTicketController;
 use App\Http\Controllers\Api\Queue\ShowTicketController;
+use App\Http\Controllers\Api\Queue\ShowQueueController;
 use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\Me\ShowProfileController;
 use App\Http\Controllers\Api\Me\UpdatePasswordController;
@@ -64,6 +65,7 @@ Route::prefix('auth')->group(function () {
 
 Route::get('/locations', BrowseLocationsController::class);
 Route::get('/locations/{location:slug}', ViewLocationController::class);
+Route::get('/locations/{location:slug}/queue', ShowQueueController::class);
 
 Route::post('/locations/{location:slug}/tickets', TakeTicketController::class)->middleware('throttle:20,1');
 Route::get('/tickets/{ticket:public_token}', ShowTicketController::class);
