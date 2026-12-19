@@ -27,6 +27,9 @@ class TicketResource extends JsonResource
             'call_count' => $this->call_count ?? 0,
             'taken_at' => $iso($this->taken_at),
             'last_called_at' => $iso($this->last_called_at),
+            'rating' => $this->rating,
+            'rating_comment' => $this->rating_comment,
+            'rated_at' => $iso($this->rated_at),
             'service' => $this->whenLoaded('service', fn () => [
                 'id' => $this->service->id,
                 'name' => $this->service->name,
