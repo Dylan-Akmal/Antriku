@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Catalog\BrowseLocationsController;
 use App\Http\Controllers\Api\Catalog\ViewLocationController;
+use App\Http\Controllers\Api\Devices\RegisterDeviceController;
+use App\Http\Controllers\Api\Devices\UnregisterDeviceController;
 use App\Http\Controllers\Api\Queue\TakeTicketController;
 use App\Http\Controllers\Api\Queue\CancelTicketController;
 use App\Http\Controllers\Api\Queue\ListMyTicketsController;
@@ -64,6 +66,9 @@ Route::get('/locations/{location:slug}', ViewLocationController::class);
 Route::post('/locations/{location:slug}/tickets', TakeTicketController::class)->middleware('throttle:20,1');
 Route::get('/tickets/{ticket:public_token}', ShowTicketController::class);
 Route::post('/tickets/{ticket:public_token}/cancel', CancelTicketController::class)->middleware('throttle:20,1');
+
+Route::post('/devices', RegisterDeviceController::class)->middleware('throttle:20,1');
+Route::delete('/devices', UnregisterDeviceController::class)->middleware('throttle:20,1');
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/auth/logout', LogoutController::class);
