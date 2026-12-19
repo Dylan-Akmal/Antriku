@@ -62,6 +62,11 @@ class TicketIssuer
 
     private function ensureNoActiveTicket(Location $location, array $holder): void
     {
+        // Tiket walk-in tidak punya akun atau ID perangkat, jadi tidak dibatasi.
+        if (! isset($holder['user_id']) && ! isset($holder['guest_id'])) {
+            return;
+        }
+        
         $column = isset($holder['user_id']) ? 'user_id' : 'guest_id';
 
         $active = Ticket::query()
