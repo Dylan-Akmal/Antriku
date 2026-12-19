@@ -30,18 +30,22 @@ class FcmPushSender implements PushSender
         $accessToken = ($this->accessToken)();
 
         foreach ($tokens as $token) {
-            $response = Http::withToken($accessToken)->post($url, [
-                'message' => [
-                    'token' => $token,
-                    'notification' => ['title' => $title, 'body' => $body],
-                    // Nilai data FCM wajib berupa teks.
-                    'data' => array_map(fn ($value) => (string) $value, $data),
-                    'android' => [
-                        'priority' => 'high',
-                        'notification' => ['channel_id' => 'antrean', 'sound' => 'default'],
-                    ],
+            $message = [
+                'token' => $token,
+                'notification' => ['title' => $title, 'body' => $body],
+                'android' => [
+                    'priority' => 'high',
+                    'notification' => ['channel_id' => 'antrean', 'sound' => 'default'],
                 ],
-            ]);
+            ];
+
+            // FCM menolak "data" berupa list kosong []; kirim hanya bila ada isinya.
+            // Nilai data FCM wajib berupa teks.
+            if ($data !== []) {
+                $message['data'] = array_map(fn ($value) => (string) $value, $data);
+            }
+
+            $response = Http::withToken($accessToken)->post($url, ['message' => $message]);
 
             if ($response->successful()) {
                 continue;
