@@ -28,14 +28,19 @@ class DemoDataSeeder extends Seeder
         'Hendra', 'Wulan', 'Dimas', 'Ayu', 'Fikri', 'Lestari',
     ];
 
-    private const REVIEW_COMMENTS = [
+    private const POSITIVE_COMMENTS = [
         'Pelayanan cepat dan ramah',
         'Antreannya jelas, tidak perlu menunggu lama di lokasi',
         'Notifikasinya membantu sekali',
         'Petugasnya sabar menjelaskan',
-        'Agak lama menunggu di jam siang',
         'Tempatnya bersih dan nyaman',
         'Nomor dipanggil sesuai perkiraan',
+    ];
+
+    private const CRITICAL_COMMENTS = [
+        'Agak lama menunggu di jam siang',
+        'Perkiraan waktunya meleset cukup jauh',
+        'Ruang tunggunya penuh saat jam ramai',
     ];
 
     /** @var array<int, int> */
@@ -343,6 +348,8 @@ class DemoDataSeeder extends Seeder
         $isPriority = mt_rand(1, 100) <= 7;
         $rated = $done && ! $isToday && $source !== Ticket::SOURCE_WALK_IN && mt_rand(1, 100) <= 40;
         $updatedAt = $done ? $finishedAt : ($called ? $lastCalledAt : $takenAt);
+        $rating = $rated ? [5, 5, 5, 5, 4, 4, 4, 3, 2][mt_rand(0, 8)] : null;
+        $comments = $rating >= 4 ? self::POSITIVE_COMMENTS : self::CRITICAL_COMMENTS;
 
         return [
             'location_id' => $location->id,
@@ -369,10 +376,8 @@ class DemoDataSeeder extends Seeder
             'serving_started_at' => $done ? $startedAt->toDateTimeString() : null,
             'finished_at' => $done ? $finishedAt->toDateTimeString() : null,
             'near_notified_at' => null,
-            'rating' => $rated ? [5, 5, 5, 4, 4, 4, 3, 2][mt_rand(0, 7)] : null,
-            'rating_comment' => $rated && mt_rand(0, 1)
-                ? self::REVIEW_COMMENTS[array_rand(self::REVIEW_COMMENTS)]
-                : null,
+            'rating' => $rating,
+            'rating_comment' => $rated && mt_rand(0, 1) ? $comments[array_rand($comments)] : null,
             'rated_at' => $rated ? $finishedAt->addMinutes(mt_rand(5, 240))->toDateTimeString() : null,
             'created_at' => $takenAt->toDateTimeString(),
             'updated_at' => $updatedAt->toDateTimeString(),
