@@ -39,6 +39,8 @@ use App\Http\Controllers\Api\Staff\PauseCounterController;
 use App\Http\Controllers\Api\Staff\ResumeCounterController;
 use App\Http\Controllers\Api\Staff\CallNextController;
 use App\Http\Controllers\Api\Staff\FinishTicketController;
+use App\Http\Controllers\Api\Staff\IssueWalkInTicketController;
+use App\Http\Controllers\Api\Staff\MarkPriorityController;
 use App\Http\Controllers\Api\Staff\MarkNoShowController;
 use App\Http\Controllers\Api\Staff\RecallTicketController;
 use App\Http\Controllers\Api\Staff\ShowDeskController;
@@ -106,5 +108,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/tickets/{ticket}/start', StartServingController::class);
         Route::post('/tickets/{ticket}/finish', FinishTicketController::class);
         Route::post('/tickets/{ticket}/no-show', MarkNoShowController::class);
+        Route::post('/locations/{location}/tickets', IssueWalkInTicketController::class);
+        Route::post('/tickets/{ticket}/priority', MarkPriorityController::class);
     });
 });
