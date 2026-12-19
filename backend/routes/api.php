@@ -35,6 +35,7 @@ use App\Http\Controllers\Api\Owner\Services\UpdateServiceController;
 use App\Http\Controllers\Api\Owner\Staff\AddStaffController;
 use App\Http\Controllers\Api\Owner\Staff\ListStaffController;
 use App\Http\Controllers\Api\Owner\Staff\RemoveStaffController;
+use App\Http\Controllers\Api\Owner\Reports\ShowLocationReportController;
 use App\Http\Controllers\Api\Staff\CloseCounterController;
 use App\Http\Controllers\Api\Staff\ListMyLocationsController;
 use App\Http\Controllers\Api\Staff\OpenCounterController;
@@ -90,6 +91,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/locations/{location}/hours', UpdateLocationHoursController::class);
         Route::post('/locations/{location}/pause', PauseLocationController::class);
         Route::post('/locations/{location}/resume', ResumeLocationController::class);
+        Route::get('/locations/{location}/report', ShowLocationReportController::class);
 
         Route::get('/locations/{location}/services', ListServicesController::class);
         Route::post('/locations/{location}/services', CreateServiceController::class);
