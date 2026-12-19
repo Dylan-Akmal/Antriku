@@ -6,7 +6,6 @@ use App\Models\Counter;
 use App\Models\CounterReservation;
 use App\Models\Ticket;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Schedule;
 
 class ExpireStaleQueue extends Command
 {
@@ -52,5 +51,3 @@ class ExpireStaleQueue extends Command
         return self::SUCCESS;
     }
 }
-
-Schedule::command('tickets:expire')->dailyAt('00:05');
