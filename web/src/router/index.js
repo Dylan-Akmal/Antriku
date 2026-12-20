@@ -21,6 +21,18 @@ const router = createRouter({
       component: () => import('@/views/HomeView.vue'),
     },
     {
+      path: '/l/:slug',
+      name: 'location',
+      component: () => import('@/views/LocationView.vue'),
+      props: true,
+    },
+    {
+      path: '/t/:token',
+      name: 'ticket',
+      component: () => import('@/views/TicketView.vue'),
+      props: true,
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/views/auth/LoginView.vue'),
