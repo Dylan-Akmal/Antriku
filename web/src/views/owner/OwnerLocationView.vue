@@ -38,6 +38,7 @@ watch(() => props.id, load, { immediate: true })
 // Tab lain ditambahkan di langkah 8.6b sampai 8.6f.
 const tabs = [
   { name: 'owner-location', label: 'Info' },
+  { name: 'owner-location-hours', label: 'Jam buka' },
 ]
 </script>
 

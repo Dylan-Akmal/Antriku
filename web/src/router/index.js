@@ -63,6 +63,7 @@ const router = createRouter({
       component: () => import('@/views/owner/OwnerLocationCreateView.vue'),
       meta: { roles: ['owner'] },
     },
+
     {
       path: '/owner/locations/:id',
       component: () => import('@/views/owner/OwnerLocationView.vue'),
@@ -73,6 +74,11 @@ const router = createRouter({
           path: '',
           name: 'owner-location',
           component: () => import('@/views/owner/tabs/LocationInfoTab.vue'),
+        },
+        {
+          path: 'hours',
+          name: 'owner-location-hours',
+          component: () => import('@/views/owner/tabs/LocationHoursTab.vue'),
         },
       ],
     },
