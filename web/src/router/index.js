@@ -85,6 +85,11 @@ const router = createRouter({
           name: 'owner-location-services',
           component: () => import('@/views/owner/tabs/LocationServicesTab.vue'),
         },
+        {
+          path: 'counters',
+          name: 'owner-location-counters',
+          component: () => import('@/views/owner/tabs/LocationCountersTab.vue'),
+        },
       ],
     },
     {

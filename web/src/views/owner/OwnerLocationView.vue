@@ -1,5 +1,5 @@
 <script setup>
-import { provide, ref, watch } from 'vue'
+import { computed, provide, ref, watch } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import { api, errorMessage } from '@/lib/api'
 import { CATEGORY_LABELS } from '@/lib/labels'
@@ -35,11 +35,12 @@ provide('ownerLocation', { location, reload: load, update })
 
 watch(() => props.id, load, { immediate: true })
 
-const tabs = [
+const tabs = computed(() => [
   { name: 'owner-location', label: 'Info' },
   { name: 'owner-location-hours', label: 'Jam buka' },
   { name: 'owner-location-services', label: 'Layanan' },
-]
+  { name: 'owner-location-counters', label: location.value?.unit_label ?? 'Loket' },
+])
 </script>
 
 <template>
