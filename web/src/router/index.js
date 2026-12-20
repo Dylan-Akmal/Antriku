@@ -80,6 +80,11 @@ const router = createRouter({
           name: 'owner-location-hours',
           component: () => import('@/views/owner/tabs/LocationHoursTab.vue'),
         },
+        {
+          path: 'services',
+          name: 'owner-location-services',
+          component: () => import('@/views/owner/tabs/LocationServicesTab.vue'),
+        },
       ],
     },
     {
