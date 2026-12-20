@@ -114,6 +114,13 @@ onMounted(load)
           </div>
           <h1 class="mt-2 text-3xl font-bold text-slate-900">{{ location.name }}</h1>
           <p class="mt-1 text-slate-500">{{ location.address }}, {{ location.city }}</p>
+          <RouterLink
+            :to="{ name: 'display', params: { slug: location.slug } }"
+            target="_blank"
+            class="mt-2 inline-block text-sm font-medium text-brand-600 hover:underline"
+          >
+            Buka layar display ↗
+          </RouterLink>
           <p v-if="location.is_paused && location.pause_reason" class="mt-3 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
             Antrean dijeda: {{ location.pause_reason }}
           </p>
