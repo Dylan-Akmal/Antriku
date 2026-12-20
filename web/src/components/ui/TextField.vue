@@ -9,7 +9,7 @@ defineProps({
   placeholder: { type: String, default: undefined },
 })
 
-const model = defineModel({ type: String, default: '' })
+const model = defineModel({ type: [String, Number], default: '' })
 const id = useId()
 </script>
 
