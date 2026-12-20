@@ -76,6 +76,11 @@ const router = createRouter({
           component: () => import('@/views/owner/tabs/LocationInfoTab.vue'),
         },
         {
+          path: 'report',
+          name: 'owner-location-report',
+          component: () => import('@/views/owner/tabs/LocationReportTab.vue'),
+        },
+        {
           path: 'hours',
           name: 'owner-location-hours',
           component: () => import('@/views/owner/tabs/LocationHoursTab.vue'),

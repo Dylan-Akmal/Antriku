@@ -37,6 +37,7 @@ watch(() => props.id, load, { immediate: true })
 
 const tabs = computed(() => [
   { name: 'owner-location', label: 'Info' },
+  { name: 'owner-location-report', label: 'Laporan' },
   { name: 'owner-location-hours', label: 'Jam buka' },
   { name: 'owner-location-services', label: 'Layanan' },
   { name: 'owner-location-counters', label: location.value?.unit_label ?? 'Loket' },
