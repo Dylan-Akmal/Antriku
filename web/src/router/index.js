@@ -33,6 +33,13 @@ const router = createRouter({
       props: true,
     },
     {
+      path: '/display/:slug',
+      name: 'display',
+      component: () => import('@/views/DisplayView.vue'),
+      props: true,
+      meta: { bare: true },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/views/auth/LoginView.vue'),
