@@ -17,6 +17,19 @@ api.interceptors.request.use((config) => {
   return config
 })
 
+// Token tidak berlaku lagi (dicabut, logout di perangkat lain, atau DB di-reset).
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error?.response?.status === 401 && localStorage.getItem(TOKEN_KEY)) {
+      localStorage.removeItem(TOKEN_KEY)
+      window.dispatchEvent(new CustomEvent('antriku:unauthorized'))
+    }
+
+    return Promise.reject(error)
+  },
+)
+
 /**
  * Ambil pesan error dari respons Laravel.
  * @param {unknown} error

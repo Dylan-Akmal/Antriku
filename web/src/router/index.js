@@ -1,4 +1,16 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+/**
+ * Halaman awal sesuai peran setelah login.
+ * @param {string|null} role
+ */
+export function homeFor(role) {
+  if (role === 'owner') return { name: 'owner-home' }
+  if (role === 'staff') return { name: 'staff-home' }
+
+  return { name: 'home' }
+}
 
 const router = createRouter({
   history: createWebHistory(),
@@ -8,7 +20,55 @@ const router = createRouter({
       name: 'home',
       component: () => import('@/views/HomeView.vue'),
     },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/auth/LoginView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: () => import('@/views/auth/RegisterView.vue'),
+      meta: { guestOnly: true },
+    },
+    {
+      path: '/owner',
+      name: 'owner-home',
+      component: () => import('@/views/owner/OwnerHomeView.vue'),
+      meta: { roles: ['owner'] },
+    },
+    {
+      path: '/staff',
+      name: 'staff-home',
+      component: () => import('@/views/staff/StaffHomeView.vue'),
+      meta: { roles: ['staff'] },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/views/NotFoundView.vue'),
+    },
   ],
+})
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  await auth.init()
+
+  if (to.meta.guestOnly && auth.isLoggedIn) {
+    return homeFor(auth.role)
+  }
+
+  if (to.meta.roles) {
+    if (!auth.isLoggedIn) {
+      return { name: 'login', query: { redirect: to.fullPath } }
+    }
+
+    if (!to.meta.roles.includes(auth.role)) {
+      return homeFor(auth.role)
+    }
+  }
 })
 
 export default router
