@@ -194,6 +194,9 @@ onMounted(load)
           </fieldset>
 
           <template v-if="isGuest">
+            <p class="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+              Kamu mengambil nomor sebagai <span class="font-semibold">tamu</span>, tanpa perlu akun. Cukup isi nama.
+            </p>
             <TextField v-model="guestName" label="Nama kamu" autocomplete="name" :error="errors.guest_name" />
             <TextField
               v-model="guestPhone"
@@ -211,6 +214,9 @@ onMounted(load)
               supaya riwayat tiketmu tersimpan.
             </p>
           </template>
+          <p v-else class="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+            Nomor akan diambil atas nama <span class="font-semibold">{{ auth.user.name }}</span>.
+          </p>
 
           <button
             type="submit"

@@ -13,7 +13,7 @@ const roleLabels = {
 
 async function logout() {
   await auth.logout()
-  router.push({ name: 'login' })
+  router.push({ name: 'home' })
 }
 </script>
 
