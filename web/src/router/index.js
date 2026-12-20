@@ -95,6 +95,11 @@ const router = createRouter({
           name: 'owner-location-staff',
           component: () => import('@/views/owner/tabs/LocationStaffTab.vue'),
         },
+        {
+          path: 'qr',
+          name: 'owner-location-qr',
+          component: () => import('@/views/owner/tabs/LocationQrTab.vue'),
+        },
       ],
     },
     {
