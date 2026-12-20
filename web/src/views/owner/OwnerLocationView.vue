@@ -40,6 +40,7 @@ const tabs = computed(() => [
   { name: 'owner-location-hours', label: 'Jam buka' },
   { name: 'owner-location-services', label: 'Layanan' },
   { name: 'owner-location-counters', label: location.value?.unit_label ?? 'Loket' },
+  { name: 'owner-location-staff', label: 'Petugas' },
 ])
 </script>
 

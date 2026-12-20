@@ -90,6 +90,11 @@ const router = createRouter({
           name: 'owner-location-counters',
           component: () => import('@/views/owner/tabs/LocationCountersTab.vue'),
         },
+        {
+          path: 'staff',
+          name: 'owner-location-staff',
+          component: () => import('@/views/owner/tabs/LocationStaffTab.vue'),
+        },
       ],
     },
     {
