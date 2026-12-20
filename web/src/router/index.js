@@ -58,6 +58,25 @@ const router = createRouter({
       meta: { roles: ['owner'] },
     },
     {
+      path: '/owner/locations/new',
+      name: 'owner-location-create',
+      component: () => import('@/views/owner/OwnerLocationCreateView.vue'),
+      meta: { roles: ['owner'] },
+    },
+    {
+      path: '/owner/locations/:id',
+      component: () => import('@/views/owner/OwnerLocationView.vue'),
+      props: true,
+      meta: { roles: ['owner'] },
+      children: [
+        {
+          path: '',
+          name: 'owner-location',
+          component: () => import('@/views/owner/tabs/LocationInfoTab.vue'),
+        },
+      ],
+    },
+    {
       path: '/staff',
       name: 'staff-home',
       component: () => import('@/views/staff/StaffHomeView.vue'),
