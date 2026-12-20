@@ -11,9 +11,14 @@ import { api, TOKEN_KEY } from '@/lib/api'
  * @property {'owner'|'staff'|'customer'} role
  */
 
-/** Respons Laravel kadang dibungkus { data: ... } oleh API Resource. */
-function unwrap(payload) {
-  return payload?.data ?? payload
+/**
+ * Ambil objek pengguna dari berbagai bentuk respons:
+ * { ...user }, { data: { ...user } }, { user: { ...user } }, atau { data: { user: { ...user } } }.
+ */
+function extractUser(payload) {
+  const value = payload?.data ?? payload
+
+  return value?.user ?? value
 }
 
 export const useAuthStore = defineStore('auth', () => {
@@ -42,7 +47,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   async function fetchMe() {
     const { data } = await api.get('/me')
-    user.value = unwrap(data)
+    user.value = extractUser(data)
   }
 
   /** Dipanggil router sebelum navigasi pertama; hanya berjalan sekali. */
@@ -69,7 +74,7 @@ export const useAuthStore = defineStore('auth', () => {
     setToken(payload.token)
 
     if (payload.user) {
-      user.value = unwrap(payload.user)
+      user.value = extractUser(payload.user)
     } else {
       await fetchMe()
     }
