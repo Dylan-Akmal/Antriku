@@ -53,6 +53,7 @@ use App\Http\Controllers\Api\Staff\MarkNoShowController;
 use App\Http\Controllers\Api\Staff\RecallTicketController;
 use App\Http\Controllers\Api\Staff\ShowDeskController;
 use App\Http\Controllers\Api\Staff\StartServingController;
+use App\Http\Controllers\Api\Staff\ListWaitingTicketsController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -124,6 +125,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/tickets/{ticket}/no-show', MarkNoShowController::class);
         Route::post('/locations/{location}/tickets', IssueWalkInTicketController::class);
         Route::post('/tickets/{ticket}/priority', MarkPriorityController::class);
+        Route::get('/locations/{location}/waiting', ListWaitingTicketsController::class);
         Route::get('/locations/{location}/reservations', ListReservationsController::class);
         Route::post('/locations/{location}/reservations', CreateReservationController::class);
         Route::post('/reservations/{reservation}/{action}', ChangeReservationStatusController::class)
