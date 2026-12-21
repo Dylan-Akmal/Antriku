@@ -107,7 +107,15 @@ onMounted(load)
       class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
     >
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg font-semibold text-slate-900">{{ location.name }}</h2>
+        <div class="flex items-center gap-3">
+          <h2 class="text-lg font-semibold text-slate-900">{{ location.name }}</h2>
+          <RouterLink
+            :to="{ name: 'staff-reservations', params: { id: location.id } }"
+            class="text-sm text-brand-700 hover:underline"
+          >
+            Reservasi →
+          </RouterLink>
+        </div>
         <span
           v-if="location.is_paused"
           class="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-700"
