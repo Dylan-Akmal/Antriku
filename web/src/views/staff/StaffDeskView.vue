@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { api, errorMessage } from '../../lib/api'
+import { useEcho } from '../../lib/echo'
 import { useAuthStore } from '../../stores/auth'
 import { TICKET_STATUS_LABELS } from '../../lib/labels'
 import { counterStatus, holderId, holderName, isHeldBy } from '../../lib/counters'
@@ -21,10 +22,23 @@ const error = ref('')
 const notice = ref('')
 
 const counter = computed(() => desk.value?.counter ?? null)
+const ticket = computed(() => desk.value?.current_ticket ?? null)
 const mine = computed(() => isHeldBy(counter.value, auth.user))
 const totalWaiting = computed(() =>
   (desk.value?.waiting ?? []).reduce((sum, item) => sum + Number(item.waiting_count), 0),
 )
+const canCall = computed(
+  () => mine.value && counter.value?.status === 'open' && !ticket.value && busy.value === '',
+)
+
+const STATUS_BADGE = {
+  called: 'bg-amber-100 text-amber-700',
+  serving: 'bg-sky-100 text-sky-700',
+}
+
+function ticketName(item) {
+  return item?.guest_name ?? item?.customer?.name ?? item?.user?.name ?? null
+}
 
 async function loadDesk() {
   const { data } = await api.get(`/staff/counters/${props.id}/desk`)
@@ -87,8 +101,63 @@ function closeCounter() {
   )
 }
 
-onMounted(load)
+function callNext() {
+  run('call', () => api.post(`/staff/counters/${props.id}/call-next`))
+}
+
+function ticketAction(action) {
+  run(action, () => api.post(`/staff/tickets/${ticket.value.id}/${action}`))
+}
+
+function markNoShow() {
+  if (!window.confirm(`Tandai ${ticket.value?.code} tidak hadir?`)) return
+  ticketAction('no-show')
+}
+
+// Realtime: muat ulang meja setiap antrean di tempat ini berubah.
+let channelName = null
+let refreshTimer = null
+let pollTimer = null
+
+function scheduleRefresh() {
+  clearTimeout(refreshTimer)
+  refreshTimer = setTimeout(() => {
+    if (busy.value === '') loadDesk().catch(() => {})
+  }, 300)
+}
+
+function unsubscribe() {
+  if (channelName) {
+    useEcho().leave(channelName)
+    channelName = null
+  }
+}
+
+function subscribe(locationId) {
+  unsubscribe()
+  if (!locationId) return
+  channelName = `locations.${locationId}`
+  useEcho()
+    .channel(channelName)
+    .listen('.queue.updated', scheduleRefresh)
+    .listen('.ticket.called', scheduleRefresh)
+}
+
+watch(() => location.value?.id, subscribe)
 watch(() => props.id, load)
+
+onMounted(() => {
+  load()
+  pollTimer = setInterval(() => {
+    if (busy.value === '') loadDesk().catch(() => {})
+  }, 30000)
+})
+
+onBeforeUnmount(() => {
+  unsubscribe()
+  clearTimeout(refreshTimer)
+  clearInterval(pollTimer)
+})
 </script>
 
 <template>
@@ -120,8 +189,9 @@ watch(() => props.id, load)
             <button
               v-if="counter.status === 'open'"
               type="button"
-              :disabled="busy !== ''"
-              class="rounded-lg border border-amber-400 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50 disabled:opacity-50"
+              :disabled="busy !== '' || Boolean(ticket)"
+              :title="ticket ? 'Selesaikan antrean dulu' : ''"
+              class="rounded-lg border border-amber-400 px-4 py-2 text-sm font-semibold text-amber-700 hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50"
               @click="pauseCounter"
             >
               {{ busy === 'pause' ? 'Menjeda…' : 'Jeda' }}
@@ -137,8 +207,9 @@ watch(() => props.id, load)
             </button>
             <button
               type="button"
-              :disabled="busy !== ''"
-              class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              :disabled="busy !== '' || Boolean(ticket)"
+              :title="ticket ? 'Selesaikan antrean dulu' : ''"
+              class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               @click="closeCounter"
             >
               {{ busy === 'close' ? 'Menutup…' : 'Tutup' }}
@@ -173,13 +244,78 @@ watch(() => props.id, load)
       <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
           <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Sedang dilayani</h2>
-          <div v-if="desk.current_ticket" class="mt-4">
-            <p class="text-6xl font-bold tracking-tight text-slate-900">{{ desk.current_ticket.code }}</p>
+
+          <template v-if="ticket">
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+              <p class="text-6xl font-bold tracking-tight text-slate-900">{{ ticket.code }}</p>
+              <span
+                class="rounded-full px-3 py-1 text-xs font-medium"
+                :class="STATUS_BADGE[ticket.status] ?? 'bg-slate-100 text-slate-600'"
+              >
+                {{ TICKET_STATUS_LABELS[ticket.status] ?? ticket.status }}
+              </span>
+              <span v-if="ticket.is_priority" class="rounded-full bg-rose-100 px-3 py-1 text-xs font-medium text-rose-700">
+                Prioritas
+              </span>
+            </div>
             <p class="mt-2 text-sm text-slate-600">
-              {{ TICKET_STATUS_LABELS[desk.current_ticket.status] ?? desk.current_ticket.status }}
+              {{ ticket.service?.name }}<span v-if="ticketName(ticket)"> · {{ ticketName(ticket) }}</span>
             </p>
-          </div>
-          <p v-else class="mt-4 text-sm text-slate-500">Belum ada antrean yang dipanggil ke loket ini.</p>
+            <p v-if="ticket.status === 'called'" class="mt-1 text-xs text-slate-500">
+              Sudah dipanggil {{ ticket.call_count }} kali
+            </p>
+
+            <div v-if="mine" class="mt-6 flex flex-wrap gap-2">
+              <template v-if="ticket.status === 'called'">
+                <button
+                  type="button"
+                  :disabled="busy !== ''"
+                  class="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+                  @click="ticketAction('start')"
+                >
+                  {{ busy === 'start' ? 'Memulai…' : 'Mulai layani' }}
+                </button>
+                <button
+                  type="button"
+                  :disabled="busy !== ''"
+                  class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  @click="ticketAction('recall')"
+                >
+                  {{ busy === 'recall' ? 'Memanggil…' : 'Panggil ulang' }}
+                </button>
+                <button
+                  type="button"
+                  :disabled="busy !== ''"
+                  class="rounded-lg border border-red-300 px-5 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-50"
+                  @click="markNoShow"
+                >
+                  {{ busy === 'no-show' ? 'Menandai…' : 'Tidak hadir' }}
+                </button>
+              </template>
+              <button
+                v-else-if="ticket.status === 'serving'"
+                type="button"
+                :disabled="busy !== ''"
+                class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                @click="ticketAction('finish')"
+              >
+                {{ busy === 'finish' ? 'Menyelesaikan…' : 'Selesai' }}
+              </button>
+            </div>
+          </template>
+
+          <template v-else>
+            <p class="mt-4 text-sm text-slate-500">Belum ada antrean yang dipanggil ke loket ini.</p>
+            <button
+              v-if="mine"
+              type="button"
+              :disabled="!canCall"
+              class="mt-6 w-full rounded-xl bg-brand-600 px-8 py-4 text-lg font-semibold text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              @click="callNext"
+            >
+              {{ busy === 'call' ? 'Memanggil…' : 'Panggil berikutnya' }}
+            </button>
+          </template>
         </section>
 
         <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
