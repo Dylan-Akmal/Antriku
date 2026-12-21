@@ -40,3 +40,10 @@ export function todayIso() {
 export function shortTime(value) {
   return value ? String(value).slice(0, 5) : ''
 }
+
+export const PRIORITY_REASON_LABELS = {
+  elderly: 'Lansia',
+  disability: 'Disabilitas',
+  pregnant: 'Ibu hamil',
+  other: 'Lainnya',
+}
