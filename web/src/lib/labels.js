@@ -47,3 +47,11 @@ export const PRIORITY_REASON_LABELS = {
   pregnant: 'Ibu hamil',
   other: 'Lainnya',
 }
+
+export const RESERVATION_STATUS_LABELS = {
+  booked: 'Dipesan',
+  checked_in: 'Sudah hadir',
+  completed: 'Selesai',
+  cancelled: 'Dibatalkan',
+  no_show: 'Tidak hadir',
+}
