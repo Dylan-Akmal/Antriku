@@ -4,7 +4,7 @@ import { useRouter } from 'vue-router'
 import { api, errorMessage } from '../../lib/api'
 import { useEcho } from '../../lib/echo'
 import { useAuthStore } from '../../stores/auth'
-import { TICKET_STATUS_LABELS } from '../../lib/labels'
+import { RESERVATION_STATUS_LABELS, TICKET_STATUS_LABELS } from '../../lib/labels'
 import { counterStatus, holderId, holderName, isHeldBy } from '../../lib/counters'
 import WalkInForm from '../../components/staff/WalkInForm.vue'
 import WaitingList from '../../components/staff/WaitingList.vue'
@@ -26,12 +26,18 @@ const version = ref(0)
 
 const counter = computed(() => desk.value?.counter ?? null)
 const ticket = computed(() => desk.value?.current_ticket ?? null)
+const reservation = computed(() => desk.value?.active_reservation ?? null)
 const mine = computed(() => isHeldBy(counter.value, auth.user))
 const totalWaiting = computed(() =>
   (desk.value?.waiting ?? []).reduce((sum, item) => sum + Number(item.waiting_count), 0),
 )
 const canCall = computed(
-  () => mine.value && counter.value?.status === 'open' && !ticket.value && busy.value === '',
+  () =>
+    mine.value &&
+    counter.value?.status === 'open' &&
+    !ticket.value &&
+    !reservation.value &&
+    busy.value === '',
 )
 
 const STATUS_BADGE = {
@@ -117,6 +123,10 @@ function markNoShow() {
   ticketAction('no-show')
 }
 
+function reservationAction(action) {
+  run(`res-${action}`, () => api.post(`/staff/reservations/${reservation.value.id}/${action}`))
+}
+
 // Realtime: muat ulang meja setiap antrean di tempat ini berubah.
 let channelName = null
 let refreshTimer = null
@@ -166,9 +176,18 @@ onBeforeUnmount(() => {
 
 <template>
   <main class="mx-auto max-w-5xl px-4 py-8">
-    <RouterLink :to="{ name: 'staff-home' }" class="text-sm text-slate-500 hover:text-slate-700">
-      ← Pilih loket lain
-    </RouterLink>
+    <div class="flex items-center justify-between">
+      <RouterLink :to="{ name: 'staff-home' }" class="text-sm text-slate-500 hover:text-slate-700">
+        ← Pilih loket lain
+      </RouterLink>
+      <RouterLink
+        v-if="location"
+        :to="{ name: 'staff-reservations', params: { id: location.id } }"
+        class="text-sm text-brand-700 hover:underline"
+      >
+        Reservasi {{ (location.unit_label ?? 'loket').toLowerCase() }} →
+      </RouterLink>
+    </div>
 
     <p v-if="loading" class="mt-6 text-sm text-slate-500">Memuat meja…</p>
 
@@ -245,6 +264,41 @@ onBeforeUnmount(() => {
         Loket sedang dijeda. Antrean tidak akan dipanggil ke loket ini sampai Anda klik "Lanjutkan".
       </p>
 
+      <div v-if="reservation" class="mt-4 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold text-violet-900">
+              Reservasi {{ reservation.start_time }}–{{ reservation.end_time }} · {{ reservation.customer_name }}
+            </p>
+            <p class="mt-0.5 text-xs text-violet-700">
+              {{ RESERVATION_STATUS_LABELS[reservation.status] ?? reservation.status }}.
+              Antrean biasa tidak dipanggil ke loket ini selama reservasi berlangsung.
+              <span v-if="reservation.notes"> Catatan: {{ reservation.notes }}</span>
+            </p>
+          </div>
+          <div class="flex gap-2">
+            <button
+              v-if="reservation.status === 'booked'"
+              type="button"
+              :disabled="busy !== ''"
+              class="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+              @click="reservationAction('check-in')"
+            >
+              {{ busy === 'res-check-in' ? 'Menyimpan…' : 'Pelanggan hadir' }}
+            </button>
+            <button
+              v-if="reservation.status === 'checked_in'"
+              type="button"
+              :disabled="busy !== ''"
+              class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+              @click="reservationAction('complete')"
+            >
+              {{ busy === 'res-complete' ? 'Menyimpan…' : 'Reservasi selesai' }}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="mt-6 grid gap-6 lg:grid-cols-3">
         <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
           <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Sedang dilayani</h2>
@@ -319,6 +373,9 @@ onBeforeUnmount(() => {
             >
               {{ busy === 'call' ? 'Memanggil…' : 'Panggil berikutnya' }}
             </button>
+            <p v-if="mine && reservation" class="mt-2 text-xs text-violet-700">
+              Pemanggilan antrean berhenti sampai reservasi selesai.
+            </p>
           </template>
         </section>
 
@@ -340,10 +397,11 @@ onBeforeUnmount(() => {
           <p v-else class="mt-4 text-sm text-slate-500">Loket ini belum punya layanan aktif.</p>
         </section>
       </div>
-            <div v-if="location" class="mt-6 grid gap-6 lg:grid-cols-3">
-                <WaitingList class="lg:col-span-2" :location-id="location.id" :version="version" />
-                <WalkInForm :location="location" @created="scheduleRefresh" />
-            </div>
+
+      <div v-if="location" class="mt-6 grid gap-6 lg:grid-cols-3">
+        <WaitingList class="lg:col-span-2" :location-id="location.id" :version="version" />
+        <WalkInForm :location="location" @created="scheduleRefresh" />
+      </div>
     </template>
   </main>
 </template>
