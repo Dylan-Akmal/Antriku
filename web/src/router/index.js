@@ -114,6 +114,13 @@ const router = createRouter({
       meta: { roles: ['staff'] },
     },
     {
+      path: '/staff/counters/:id',
+      name: 'staff-desk',
+      component: () => import('../views/staff/StaffDeskView.vue'),
+      props: true,
+      meta: { roles: ['staff'] },
+    },
+    {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),
