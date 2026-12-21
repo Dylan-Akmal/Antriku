@@ -6,6 +6,8 @@ import { useEcho } from '../../lib/echo'
 import { useAuthStore } from '../../stores/auth'
 import { TICKET_STATUS_LABELS } from '../../lib/labels'
 import { counterStatus, holderId, holderName, isHeldBy } from '../../lib/counters'
+import WalkInForm from '../../components/staff/WalkInForm.vue'
+import WaitingList from '../../components/staff/WaitingList.vue'
 
 const props = defineProps({
   id: { type: [String, Number], required: true },
@@ -20,6 +22,7 @@ const loading = ref(true)
 const busy = ref('')
 const error = ref('')
 const notice = ref('')
+const version = ref(0)
 
 const counter = computed(() => desk.value?.counter ?? null)
 const ticket = computed(() => desk.value?.current_ticket ?? null)
@@ -122,6 +125,7 @@ let pollTimer = null
 function scheduleRefresh() {
   clearTimeout(refreshTimer)
   refreshTimer = setTimeout(() => {
+    version.value++
     if (busy.value === '') loadDesk().catch(() => {})
   }, 300)
 }
@@ -336,6 +340,10 @@ onBeforeUnmount(() => {
           <p v-else class="mt-4 text-sm text-slate-500">Loket ini belum punya layanan aktif.</p>
         </section>
       </div>
+            <div v-if="location" class="mt-6 grid gap-6 lg:grid-cols-3">
+                <WaitingList class="lg:col-span-2" :location-id="location.id" :version="version" />
+                <WalkInForm :location="location" @created="scheduleRefresh" />
+            </div>
     </template>
   </main>
 </template>
