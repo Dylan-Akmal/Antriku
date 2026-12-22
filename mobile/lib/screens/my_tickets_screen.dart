@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../api/api_client.dart';
 import '../models/ticket.dart';
+import '../services/auth_state.dart';
 import '../services/ticket_store.dart';
 import '../theme.dart';
 import '../widgets/error_view.dart';
 import '../widgets/ticket_status_chip.dart';
 import 'ticket_screen.dart';
 
-/// Tiket yang pernah diambil di perangkat ini.
+/// Riwayat akun (bila masuk) digabung dengan tiket tamu di perangkat ini.
 class MyTicketsScreen extends StatefulWidget {
-  const MyTicketsScreen({super.key});
+  const MyTicketsScreen({super.key, this.refreshToken = 0});
+
+  /// Berubah = muat ulang.
+  final int refreshToken;
 
   @override
   State<MyTicketsScreen> createState() => _MyTicketsScreenState();
@@ -27,6 +31,14 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(MyTicketsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.refreshToken != widget.refreshToken) {
+      _load();
+    }
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = _tickets.isEmpty;
@@ -34,7 +46,21 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
     });
 
     String? firstError;
-    final tokens = await TicketStore.tokens();
+    final byToken = <String, Ticket>{};
+
+    if (auth.isLoggedIn) {
+      try {
+        final body = await api.get('/me/tickets');
+        for (final item in body['data'] as List? ?? const []) {
+          final ticket = Ticket.fromJson(item as Map<String, dynamic>);
+          byToken[ticket.publicToken] = ticket;
+        }
+      } on ApiException catch (e) {
+        firstError = e.message;
+      }
+    }
+
+    final tokens = (await TicketStore.tokens()).where((t) => !byToken.containsKey(t));
 
     final results = await Future.wait(tokens.map((token) async {
       try {
@@ -50,7 +76,11 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
       }
     }));
 
-    final tickets = results.whereType<Ticket>().toList()
+    for (final ticket in results.whereType<Ticket>()) {
+      byToken[ticket.publicToken] = ticket;
+    }
+
+    final tickets = byToken.values.toList()
       ..sort((a, b) {
         if (a.isActive != b.isActive) return a.isActive ? -1 : 1;
         final aTime = a.takenAt ?? DateTime(2000);
@@ -97,7 +127,12 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           children: const [
             SizedBox(height: 120),
-            Center(child: Text('Belum ada tiket.\nAmbil nomor dari daftar tempat.', textAlign: TextAlign.center)),
+            Center(
+              child: Text(
+                'Belum ada tiket.\nAmbil nomor dari tab Cari.',
+                textAlign: TextAlign.center,
+              ),
+            ),
           ],
         ),
       );

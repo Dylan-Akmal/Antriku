@@ -4,6 +4,7 @@ import '../api/api_client.dart';
 import '../models/location.dart';
 import '../models/ticket.dart';
 import '../services/guest_store.dart';
+import '../services/auth_state.dart';
 import '../services/ticket_store.dart';
 import '../theme.dart';
 
@@ -190,6 +191,12 @@ class _TakeTicketSheetState extends State<TakeTicketSheet> {
                   hintText: '08xxxxxxxxxx',
                   errorText: _errors['guest_phone'],
                 ),
+              ),
+              const SizedBox(height: 16),
+            ] else ...[
+              Text(
+                'Nomor akan diambil atas nama ${auth.user?.name ?? 'akunmu'}.',
+                style: textTheme.bodySmall?.copyWith(color: Colors.grey.shade600),
               ),
               const SizedBox(height: 16),
             ],
