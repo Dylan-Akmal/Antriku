@@ -60,35 +60,11 @@ class _ScanScreenState extends State<ScanScreen> {
   }
 
   Future<void> _typeCode() async {
-    final input = TextEditingController();
-
     final value = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Ketik kode tempat'),
-        content: TextField(
-          controller: input,
-          autofocus: true,
-          autocorrect: false,
-          decoration: const InputDecoration(
-            hintText: 'mis. barber-rapi-dayeuhkolot',
-            helperText: 'Bisa juga tempel tautan dari poster.',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Batal'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(input.text),
-            child: const Text('Buka'),
-          ),
-        ],
-      ),
+      builder: (_) => const _CodeDialog(),
     );
 
-    input.dispose();
     if (value == null || !mounted) return;
 
     final target = parseQr(value, allowPlainSlug: true);
@@ -167,6 +143,52 @@ class _ScanScreenState extends State<ScanScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Dialog isian kode. Controller dimiliki dialog ini sendiri supaya
+/// baru dibuang setelah dialog benar-benar hilang dari layar.
+class _CodeDialog extends StatefulWidget {
+  const _CodeDialog();
+
+  @override
+  State<_CodeDialog> createState() => _CodeDialogState();
+}
+
+class _CodeDialogState extends State<_CodeDialog> {
+  final TextEditingController _input = TextEditingController();
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Ketik kode tempat'),
+      content: TextField(
+        controller: _input,
+        autofocus: true,
+        autocorrect: false,
+        decoration: const InputDecoration(
+          hintText: 'mis. barber-rapi-dayeuhkolot',
+          helperText: 'Bisa juga tempel tautan dari poster.',
+        ),
+        onSubmitted: (value) => Navigator.of(context).pop(value),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(_input.text),
+          child: const Text('Buka'),
+        ),
+      ],
     );
   }
 }
