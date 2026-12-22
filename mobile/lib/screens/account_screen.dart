@@ -92,7 +92,7 @@ class _ProfileView extends StatelessWidget {
               ListTile(
                 leading: const Icon(Icons.phone_outlined),
                 title: const Text('Nomor HP'),
-                subtitle: Text(user.phone),
+                subtitle: Text(user.phone.isEmpty ? '-' : user.phone),
               ),
             ],
           ),
