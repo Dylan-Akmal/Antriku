@@ -6,6 +6,8 @@ import '../theme.dart';
 import '../utils/labels.dart';
 import '../widgets/error_view.dart';
 import '../widgets/location_status_chip.dart';
+import 'take_ticket_sheet.dart';
+import 'ticket_screen.dart';
 
 class LocationScreen extends StatefulWidget {
   const LocationScreen({super.key, required this.slug});
@@ -54,11 +56,31 @@ class _LocationScreenState extends State<LocationScreen> {
     }
   }
 
+  Future<void> _takeTicket(Location location) async {
+    final token = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => TakeTicketSheet(location: location),
+    );
+
+    if (token == null || token.isEmpty || !mounted) return;
+
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => TicketScreen(token: token)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final location = _location;
+
     return Scaffold(
-      appBar: AppBar(title: Text(_location?.name ?? 'Detail tempat')),
+      appBar: AppBar(title: Text(location?.name ?? 'Detail tempat')),
       body: _buildBody(context),
+      bottomNavigationBar: location == null
+          ? null
+          : _TakeBar(location: location, onTake: () => _takeTicket(location)),
     );
   }
 
@@ -204,6 +226,57 @@ class _LocationScreenState extends State<LocationScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _TakeBar extends StatelessWidget {
+  const _TakeBar({required this.location, required this.onTake});
+
+  final Location location;
+  final VoidCallback onTake;
+
+  String? get _reason {
+    if (location.isPaused) return 'Antrean sedang dijeda.';
+    if (location.isOpenNow == false) return 'Tempat ini sedang tutup. Lihat jam buka di atas.';
+    if (location.services.isEmpty) return 'Belum ada layanan aktif.';
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reason = _reason;
+
+    return SafeArea(
+      top: false,
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          border: Border(top: BorderSide(color: borderColor)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (reason != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  reason,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey.shade600),
+                ),
+              ),
+            FilledButton.icon(
+              onPressed: reason == null ? onTake : null,
+              icon: const Icon(Icons.confirmation_number_outlined),
+              label: const Text('Ambil nomor antrean'),
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            ),
+          ],
+        ),
       ),
     );
   }
