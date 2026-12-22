@@ -7,6 +7,7 @@ import '../models/location.dart';
 import '../widgets/error_view.dart';
 import '../widgets/location_card.dart';
 import 'location_screen.dart';
+import 'my_tickets_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -111,6 +112,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Antriku', style: TextStyle(fontWeight: FontWeight.w800)),
+        actions: [
+          IconButton(
+            tooltip: 'Tiket saya',
+            icon: const Icon(Icons.confirmation_number_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const MyTicketsScreen()),
+            ),
+          ),
+        ],
       ),
       body: Column(
         children: [
