@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../api/api_client.dart';
 import '../models/ticket.dart';
+import '../services/push_service.dart';
 import '../theme.dart';
 import '../utils/format.dart';
 import '../widgets/error_view.dart';
@@ -31,6 +32,7 @@ class _TicketScreenState extends State<TicketScreen> with WidgetsBindingObserver
   String? _error;
   DateTime? _updatedAt;
   Timer? _poll;
+  StreamSubscription<String>? _pushSub;
 
   bool _cancelling = false;
   int _rating = 0;
@@ -43,12 +45,18 @@ class _TicketScreenState extends State<TicketScreen> with WidgetsBindingObserver
     WidgetsBinding.instance.addObserver(this);
     _load();
     _startPolling();
+    _pushSub = PushService.ticketUpdates.listen((token) {
+      if (token == widget.token) {
+        _load(silent: true);
+      }
+    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _poll?.cancel();
+    _pushSub?.cancel();
     _comment.dispose();
     super.dispose();
   }
