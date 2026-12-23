@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Konfigurasi Firebase (disimpan terpisah, jangan di-commit)
+android/app/google-services.json
